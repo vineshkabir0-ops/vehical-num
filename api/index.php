@@ -27,6 +27,7 @@ define(
     'https://users-xinfo-admin-six.vercel.app/api?key=qwertyuioplk847isuhnsiandj&type=vehhj'
 );
 
+// Get vehicle number
 $term = $_GET['term'] ?? null;
 
 if (!$term) {
@@ -41,15 +42,26 @@ if (!$term) {
     exit;
 }
 
-// sanitize input
+// Clean input
 $term = trim($term);
 $term = urlencode($term);
 
 // Final API URL
 $apiUrl = OWNER_API_URL . "&term=" . $term;
 
-// Fetch API Data
-$response = @file_get_contents($apiUrl);
+// HTTP Context
+$options = [
+    "http" => [
+        "method" => "GET",
+        "header" => "User-Agent: Mozilla/5.0\r\n",
+        "timeout" => 30
+    ]
+];
+
+$context = stream_context_create($options);
+
+// Fetch API Response
+$response = @file_get_contents($apiUrl, false, $context);
 
 // Error handling
 if ($response === false) {
@@ -67,7 +79,7 @@ if ($response === false) {
 // Decode JSON
 $data = json_decode($response, true);
 
-// No data found
+// Invalid response
 if (!$data) {
     echo json_encode([
         "success" => false,
@@ -90,6 +102,6 @@ $output = [
     "result" => $data['data'] ?? $data
 ];
 
-// Print JSON
+// Return JSON
 echo json_encode($output, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 ?>
