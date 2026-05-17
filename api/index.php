@@ -15,14 +15,17 @@ if ($currentDate > $expiryDate) {
         "message" => "API Expired! Join: https://t.me/+14rDlunTEzwwZGY1 for renewal",
         "credit" => "@botadminshere",
         "channel" => "https://t.me/Toxicadminn"
-    ]);
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
 $remainingDays = floor(($expiryDate - $currentDate) / 86400);
 
-// NEW API URL
-define('OWNER_API_URL', 'https://users-xinfo-admin-six.vercel.app/api?key=qwertyuioplk847isuhnsiandj&type=vehhj');
+// API URL
+define(
+    'OWNER_API_URL',
+    'https://users-xinfo-admin-six.vercel.app/api?key=qwertyuioplk847isuhnsiandj&type=vehhj'
+);
 
 $term = $_GET['term'] ?? null;
 
@@ -34,32 +37,22 @@ if (!$term) {
         "channel" => "https://t.me/Toxicadminn",
         "api_valid_until" => "April 6, 2027",
         "days_remaining" => $remainingDays
-    ]);
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
 // sanitize input
+$term = trim($term);
 $term = urlencode($term);
 
 // Final API URL
 $apiUrl = OWNER_API_URL . "&term=" . $term;
 
-$ch = curl_init();
+// Fetch API Data
+$response = @file_get_contents($apiUrl);
 
-curl_setopt_array($ch, [
-    CURLOPT_URL => $apiUrl,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_SSL_VERIFYPEER => false,
-    CURLOPT_TIMEOUT => 30,
-    CURLOPT_USERAGENT => 'Mozilla/5.0'
-]);
-
-$response = curl_exec($ch);
-$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-curl_close($ch);
-
-if ($response === false || $httpCode !== 200) {
+// Error handling
+if ($response === false) {
     echo json_encode([
         "success" => false,
         "message" => "Failed to fetch data",
@@ -67,12 +60,14 @@ if ($response === false || $httpCode !== 200) {
         "channel" => "https://t.me/Toxicadminn",
         "api_valid_until" => "April 6, 2027",
         "days_remaining" => $remainingDays
-    ]);
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
+// Decode JSON
 $data = json_decode($response, true);
 
+// No data found
 if (!$data) {
     echo json_encode([
         "success" => false,
@@ -81,7 +76,7 @@ if (!$data) {
         "channel" => "https://t.me/Toxicadminn",
         "api_valid_until" => "April 6, 2027",
         "days_remaining" => $remainingDays
-    ]);
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
@@ -92,8 +87,9 @@ $output = [
     "channel" => "https://t.me/Toxicadminn",
     "api_valid_until" => "April 6, 2027",
     "days_remaining" => $remainingDays,
-    "result" => $data
+    "result" => $data['data'] ?? $data
 ];
 
+// Print JSON
 echo json_encode($output, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 ?>
