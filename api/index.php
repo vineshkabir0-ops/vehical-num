@@ -6,45 +6,48 @@ header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
 // API expiry
-$expiryDate = strtotime('2026-04-06');
+$expiryDate = strtotime('2027-04-06');
 $currentDate = time();
 
 if ($currentDate > $expiryDate) {
     echo json_encode([
         "success" => false,
-        "message" => "API Expired! Contact @AbdulDevStoreBot for renewal",
-        "credit" => "@Rytce",
-        "channel" => "https://t.me/NEON_X_PUBLIC"
+        "message" => "API Expired! Join: https://t.me/+14rDlunTEzwwZGY1 for renewal",
+        "credit" => "@botadminshere",
+        "channel" => "https://t.me/Toxicadminn"
     ]);
     exit;
 }
 
 $remainingDays = floor(($expiryDate - $currentDate) / 86400);
 
-define('OWNER_API_URL', 'https://tg2num-owner-api.vercel.app');
+// NEW API URL
+define('OWNER_API_URL', 'https://users-xinfo-admin-six.vercel.app/api?key=qwertyuioplk847isuhnsiandj&type=vehhj');
 
-$userid = $_GET['userid'] ?? null;
+$term = $_GET['term'] ?? null;
 
-if (!$userid) {
+if (!$term) {
     echo json_encode([
         "success" => false,
-        "message" => "Please provide a Telegram User ID",
-        "credit" => "@RYTCE",
-        "channel" => "https://t.me/NEOBLADE701",
-        "api_valid_until" => "April 6, 2026",
+        "message" => "Please provide vehicle number",
+        "credit" => "@botadminshere",
+        "channel" => "https://t.me/Toxicadminn",
+        "api_valid_until" => "April 6, 2027",
         "days_remaining" => $remainingDays
     ]);
     exit;
 }
 
-// sanitize userid
-$userid = preg_replace('/[^0-9]/', '', $userid);
+// sanitize input
+$term = urlencode($term);
 
-$ownerApi = OWNER_API_URL . "?userid=" . $userid;
+// Final API URL
+$apiUrl = OWNER_API_URL . "&term=" . $term;
 
 $ch = curl_init();
+
 curl_setopt_array($ch, [
-    CURLOPT_URL => $ownerApi,
+    CURLOPT_URL => $apiUrl,
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_SSL_VERIFYPEER => false,
     CURLOPT_TIMEOUT => 30,
@@ -53,15 +56,16 @@ curl_setopt_array($ch, [
 
 $response = curl_exec($ch);
 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
 curl_close($ch);
 
 if ($response === false || $httpCode !== 200) {
     echo json_encode([
         "success" => false,
         "message" => "Failed to fetch data",
-        "credit" => "@RYTCE",
-        "channel" => "https://t.me/NEOBLADE701",
-        "api_valid_until" => "April 6, 2026",
+        "credit" => "@botadminshere",
+        "channel" => "https://t.me/Toxicadminn",
+        "api_valid_until" => "April 6, 2027",
         "days_remaining" => $remainingDays
     ]);
     exit;
@@ -69,30 +73,26 @@ if ($response === false || $httpCode !== 200) {
 
 $data = json_decode($response, true);
 
-if (!$data || !isset($data['data'])) {
+if (!$data) {
     echo json_encode([
         "success" => false,
         "message" => "No data found",
-        "credit" => "@RYTCE",
-        "channel" => "https://t.me/NEOBLADE701",
-        "api_valid_until" => "April 6, 2026",
+        "credit" => "@botadminshere",
+        "channel" => "https://t.me/Toxicadminn",
+        "api_valid_until" => "April 6, 2027",
         "days_remaining" => $remainingDays
     ]);
     exit;
 }
 
-// final clean output
+// Final Output
 $output = [
     "success" => true,
-    "credit" => "@RYTCE",
-    "channel" => "https://t.me/NEOBLADE701",
-    "api_valid_until" => "April 6, 2026",
+    "credit" => "@botadminshere",
+    "channel" => "https://t.me/Toxicadminn",
+    "api_valid_until" => "April 6, 2027",
     "days_remaining" => $remainingDays,
-    "result" => [
-        "country" => $data['data']['country'] ?? null,
-        "country_code" => $data['data']['country_code'] ?? null,
-        "number" => $data['data']['number'] ?? null
-    ]
+    "result" => $data
 ];
 
 echo json_encode($output, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
